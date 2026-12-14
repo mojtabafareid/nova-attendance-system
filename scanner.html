@@ -22,10 +22,6 @@ h1 {
   font-size: 36px;
 }
 
-h2 {
-  font-size: 20px;
-}
-
 .container {
   max-width: 450px;
   margin: auto;
@@ -65,8 +61,8 @@ button:disabled {
   padding: 15px;
   background: #1e293b;
   border-radius: 8px;
-  overflow-wrap: anywhere;
   font-size: 17px;
+  overflow-wrap: anywhere;
 }
 </style>
 </head>
@@ -77,7 +73,7 @@ button:disabled {
 
 <h1>NOVA</h1>
 <h2>CYBER SECURITY EVENT</h2>
-<p>ATTENDANCE SCANNER</p>
+<p>FAST ATTENDANCE SCANNER</p>
 
 <label for="admin">SELECT ADMIN</label>
 
@@ -105,28 +101,94 @@ const SCRIPT_URL =
 let scanner = null;
 let isProcessing = false;
 let isRunning = false;
-
-const result = document.getElementById("result");
-const startButton = document.getElementById("start");
-const stopButton = document.getElementById("stop");
-const adminSelect = document.getElementById("admin");
+let audioContext = null;
+let callbackCounter = 0;
 
 
-// إرسال التذكرة إلى Google Apps Script
+// صوت النجاح
+function playSuccessSound() {
+
+  try {
+
+    if (!audioContext) {
+      audioContext = new (
+        window.AudioContext ||
+        window.webkitAudioContext
+      )();
+    }
+
+    if (audioContext.state === "suspended") {
+      audioContext.resume();
+    }
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.frequency.value = 1000;
+    oscillator.type = "sine";
+
+    gain.gain.setValueAtTime(
+      0.25,
+      audioContext.currentTime
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+      0.001,
+      audioContext.currentTime + 0.2
+    );
+
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + 0.2);
+
+  } catch(error) {
+    console.log("Sound error:", error);
+  }
+
+}
+
+
+// الاتصال بـ Google Apps Script
 function sendAttendance(qrData, adminName) {
 
   return new Promise((resolve, reject) => {
 
-    const callbackName = "novaCallback";
-
-    window[callbackName] = function(response) {
-      delete window[callbackName];
-      script.remove();
-
-      resolve(response.result);
-    };
+    const callbackName =
+      "novaCallback" + (++callbackCounter);
 
     const script = document.createElement("script");
+
+    let finished = false;
+
+    function cleanup() {
+      delete window[callbackName];
+      script.remove();
+      clearTimeout(timeout);
+    }
+
+    const timeout = setTimeout(() => {
+
+      if (finished) return;
+
+      finished = true;
+      cleanup();
+
+      reject(new Error("Server timeout"));
+
+    }, 15000);
+
+    window[callbackName] = function(response) {
+
+      if (finished) return;
+
+      finished = true;
+      cleanup();
+
+      resolve(response.result);
+
+    };
 
     const params = new URLSearchParams({
       action: "checkIn",
@@ -135,12 +197,18 @@ function sendAttendance(qrData, adminName) {
       callback: callbackName
     });
 
-    script.src = SCRIPT_URL + "?" + params.toString();
+    script.src =
+      SCRIPT_URL + "?" + params.toString();
 
     script.onerror = function() {
-      delete window[callbackName];
-      script.remove();
+
+      if (finished) return;
+
+      finished = true;
+      cleanup();
+
       reject(new Error("Connection failed"));
+
     };
 
     document.body.appendChild(script);
@@ -150,93 +218,137 @@ function sendAttendance(qrData, adminName) {
 }
 
 
-// عند قراءة QR Code
+// معالجة QR Code
 async function onScanSuccess(decodedText) {
 
   if (isProcessing) return;
 
   isProcessing = true;
 
-  result.innerText = "Checking ticket...";
+  document.getElementById("result").innerText =
+    "Reading ticket...";
 
   try {
 
-    const adminName = adminSelect.value;
+    const adminName =
+      document.getElementById("admin").value;
 
     const response = await sendAttendance(
       decodedText,
       adminName
     );
 
+    const result =
+      document.getElementById("result");
+
     if (response === "SUCCESS") {
-      result.innerText = "SUCCESS: ATTENDANCE REGISTERED";
+
+      result.innerText =
+        "SUCCESS! ATTENDANCE REGISTERED";
+
+      playSuccessSound();
+
     }
 
     else if (response === "ALREADY CHECKED IN") {
-      result.innerText = "WARNING: ALREADY CHECKED IN";
+
+      result.innerText =
+        "ALREADY CHECKED IN";
+
     }
 
     else if (response === "INVALID TICKET") {
-      result.innerText = "ERROR: INVALID TICKET";
-    }
 
-    else if (response === "INVALID ADMIN") {
-      result.innerText = "ERROR: SELECT ADMIN";
+      result.innerText =
+        "INVALID TICKET";
+
     }
 
     else {
-      result.innerText = "RESULT: " + response;
+
+      result.innerText = response;
+
     }
 
   } catch(error) {
 
-    result.innerText = "ERROR: " + error.message;
+    document.getElementById("result").innerText =
+      "ERROR: " + error.message;
 
   }
 
+  // الاستعداد للتذكرة التالية
   setTimeout(() => {
+
     isProcessing = false;
+
     if (isRunning) {
-      result.innerText += "\nReady for next ticket.";
+      document.getElementById("result").innerText =
+        "READY FOR NEXT TICKET";
     }
-  }, 2500);
+
+  }, 700);
 
 }
 
 
 // تشغيل الكاميرا
-startButton.onclick = async function() {
+document.getElementById("start").onclick =
+async function() {
 
-  if (!adminSelect.value) {
-    result.innerText = "Please select an admin first.";
+  const adminName =
+    document.getElementById("admin").value;
+
+  const result =
+    document.getElementById("result");
+
+  if (!adminName) {
+    result.innerText = "PLEASE SELECT ADMIN";
     return;
   }
 
   try {
+
+    audioContext = new (
+      window.AudioContext ||
+      window.webkitAudioContext
+    )();
+
+    await audioContext.resume();
 
     scanner = new Html5Qrcode("reader");
 
     result.innerText = "Starting camera...";
 
     await scanner.start(
+
       { facingMode: "environment" },
+
       {
-        fps: 10,
-        qrbox: 250
+        fps: 20,
+        qrbox: {
+          width: 220,
+          height: 220
+        },
+        aspectRatio: 1
       },
+
       onScanSuccess
+
     );
 
     isRunning = true;
 
-    startButton.disabled = true;
-    stopButton.disabled = false;
+    document.getElementById("start").disabled = true;
+    document.getElementById("stop").disabled = false;
 
-    result.innerText = "Camera is working. Scan a ticket.";
+    result.innerText =
+      "SCANNER READY - SCAN TICKET";
 
   } catch(error) {
 
-    result.innerText = "Camera Error: " + error;
+    result.innerText =
+      "CAMERA ERROR: " + error;
 
   }
 
@@ -244,24 +356,28 @@ startButton.onclick = async function() {
 
 
 // إيقاف الكاميرا
-stopButton.onclick = async function() {
+document.getElementById("stop").onclick =
+async function() {
 
   if (scanner && isRunning) {
 
     try {
+
       await scanner.stop();
       await scanner.clear();
 
       isRunning = false;
+      isProcessing = false;
 
-      startButton.disabled = false;
-      stopButton.disabled = true;
+      document.getElementById("start").disabled = false;
+      document.getElementById("stop").disabled = true;
 
-      result.innerText = "Camera stopped.";
+      result.innerText = "CAMERA STOPPED";
 
     } catch(error) {
 
-      result.innerText = "Stop Error: " + error;
+      result.innerText =
+        "STOP ERROR: " + error;
 
     }
 
