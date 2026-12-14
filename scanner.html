@@ -14,11 +14,12 @@
 
 body {
   margin: 0;
-  padding: 24px 16px;
-  background: #101827;
-  color: #fff;
+  padding: 20px 15px;
+  background: linear-gradient(135deg, #081426, #102b50);
+  color: #f4f8ff;
   font-family: Arial, sans-serif;
   text-align: center;
+  min-height: 100vh;
 }
 
 .container {
@@ -26,19 +27,26 @@ body {
   margin: auto;
 }
 
+/* Header */
+.header {
+  position: relative;
+  padding-top: 8px;
+  margin-bottom: 25px;
+}
+
 .logo {
-  width: 170px;
-  max-width: 65%;
-  height: auto;
-  display: block;
-  margin: 5px auto 15px;
-  border-radius: 50%;
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 65px;
+  height: 65px;
+  object-fit: contain;
 }
 
 h1 {
-  color: #00d4ff;
+  color: rgba(65, 160, 255, 0.95);
   font-size: 36px;
-  margin: 8px 0;
+  margin: 15px 0 8px;
 }
 
 h2 {
@@ -47,97 +55,93 @@ h2 {
 }
 
 .subtitle {
-  color: #cbd5e1;
-  margin-bottom: 25px;
+  color: #b8cce5;
+  font-size: 14px;
+  letter-spacing: 2px;
+  margin-top: 12px;
 }
 
+/* Labels and inputs */
 label {
   display: block;
   text-align: left;
   margin-top: 18px;
   font-weight: bold;
-  color: #00d4ff;
+  color: #8fc5ff;
 }
 
-select, input, button {
+select,
+input,
+button {
   width: 100%;
   padding: 14px;
   margin-top: 10px;
-  border-radius: 9px;
+  border-radius: 10px;
   font-size: 16px;
 }
 
-select, input {
-  border: 1px solid #64748b;
-  background: white;
+select,
+input {
+  border: 1px solid rgba(130, 180, 240, 0.35);
+  background: rgba(255, 255, 255, 0.95);
   color: #101827;
 }
 
+/* Panels */
+.panel {
+  background: rgba(30, 65, 110, 0.35);
+  border: 1px solid rgba(100, 170, 255, 0.2);
+  border-radius: 15px;
+  padding: 18px;
+  margin-top: 20px;
+  backdrop-filter: blur(8px);
+  text-align: left;
+}
+
+.panel h3 {
+  color: #8fc5ff;
+  text-align: center;
+  margin-top: 0;
+}
+
+/* Buttons */
 button {
-  border: none;
-  background: #00d4ff;
-  color: #101827;
+  border: 1px solid rgba(150, 200, 255, 0.25);
+  background: rgba(45, 125, 220, 0.85);
+  color: white;
   font-weight: bold;
   cursor: pointer;
 }
 
 button:disabled {
-  opacity: .5;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
 .secondary {
-  background: #2563eb;
-  color: white;
+  background: rgba(30, 75, 145, 0.65);
 }
 
-.panel {
-  background: #1e293b;
-  padding: 16px;
-  border-radius: 12px;
-  margin-top: 20px;
-  text-align: left;
-}
-
-.panel h3 {
-  color: #00d4ff;
-  text-align: center;
-  margin-top: 0;
-}
-
+/* QR reader */
 #reader {
   width: 100%;
   margin: 20px auto;
   overflow: hidden;
+  border-radius: 10px;
 }
 
-#result {
-  margin-top: 20px;
-  padding: 15px;
-  background: #1e293b;
-  border-radius: 9px;
-  overflow-wrap: anywhere;
-  white-space: pre-line;
-  font-size: 16px;
-  text-align: center;
-}
-
-#studentInfo {
-  margin-top: 12px;
-  line-height: 1.8;
-  color: white;
-}
-
+/* Manual ticket */
 .ticket-prefix {
   font-size: 20px;
   font-weight: bold;
-  color: #00d4ff;
+  color: #8fc5ff;
+  white-space: nowrap;
 }
 
 .manual-input {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
 }
 
 .manual-input input {
@@ -147,10 +151,46 @@ button:disabled {
   font-weight: bold;
 }
 
+#studentInfo {
+  margin-top: 15px;
+  line-height: 1.8;
+  color: #e2edff;
+  overflow-wrap: anywhere;
+}
+
+/* Result */
+#result {
+  margin-top: 20px;
+  padding: 16px;
+  background: rgba(30, 65, 110, 0.4);
+  border: 1px solid rgba(100, 170, 255, 0.2);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  font-size: 16px;
+  text-align: center;
+}
+
 .footer {
-  color: #94a3b8;
+  color: #8ca5c5;
   font-size: 12px;
   margin-top: 30px;
+  letter-spacing: 1px;
+}
+
+@media (max-width: 360px) {
+  .logo {
+    width: 52px;
+    height: 52px;
+  }
+
+  h1 {
+    font-size: 30px;
+  }
+
+  h2 {
+    font-size: 16px;
+  }
 }
 </style>
 </head>
@@ -159,58 +199,59 @@ button:disabled {
 
 <div class="container">
 
-<img src="nova-logo.jpg" alt="NOVA Logo" class="logo">
+  <header class="header">
+    <img src="nova-logo.jpg" alt="NOVA Logo" class="logo">
+    <h1>NOVA</h1>
+    <h2>CYBER SECURITY EVENT</h2>
+    <p class="subtitle">ATTENDANCE SCANNER</p>
+  </header>
 
-<h1>NOVA</h1>
-<h2>CYBER SECURITY EVENT</h2>
-<p class="subtitle">ATTENDANCE SCANNER</p>
+  <label for="admin">SELECT ADMIN</label>
 
-<label for="admin">SELECT ADMIN</label>
+  <select id="admin">
+    <option value="">Select Admin</option>
+    <option value="NOVA Admin 1">NOVA Admin 1</option>
+    <option value="NOVA Admin 2">NOVA Admin 2</option>
+    <option value="NOVA Admin 3">NOVA Admin 3</option>
+  </select>
 
-<select id="admin">
-  <option value="">Select Admin</option>
-  <option value="NOVA Admin 1">NOVA Admin 1</option>
-  <option value="NOVA Admin 2">NOVA Admin 2</option>
-  <option value="NOVA Admin 3">NOVA Admin 3</option>
-</select>
+  <section class="panel">
+    <h3>QR SCANNER</h3>
 
-<div class="panel">
-  <h3>QR SCANNER</h3>
+    <div id="reader"></div>
 
-  <div id="reader"></div>
+    <button id="start">START SCANNER</button>
+    <button id="stop" disabled class="secondary">STOP CAMERA</button>
+  </section>
 
-  <button id="start">START SCANNER</button>
-  <button id="stop" disabled class="secondary">STOP CAMERA</button>
-</div>
+  <section class="panel">
+    <h3>MANUAL TICKET CHECK-IN</h3>
 
-<div class="panel">
-  <h3>MANUAL TICKET CHECK-IN</h3>
+    <label for="ticketNumber">ENTER TICKET NUMBER</label>
 
-  <label>ENTER TICKET NUMBER</label>
+    <div class="manual-input">
+      <span class="ticket-prefix">NOVA-</span>
+      <input
+        id="ticketNumber"
+        type="text"
+        inputmode="numeric"
+        maxlength="5"
+        placeholder="00001"
+        autocomplete="off">
+    </div>
 
-  <div class="manual-input">
-    <span class="ticket-prefix">NOVA-</span>
-    <input
-      id="ticketNumber"
-      type="text"
-      inputmode="numeric"
-      maxlength="5"
-      placeholder="00001"
-      autocomplete="off">
-  </div>
+    <button id="lookup" class="secondary">FIND TICKET</button>
 
-  <button id="lookup" class="secondary">FIND TICKET</button>
+    <div id="studentInfo">
+      Student information will appear here.
+    </div>
 
-  <div id="studentInfo">
-    Student information will appear here.
-  </div>
+    <button id="confirm" disabled>CONFIRM ATTENDANCE</button>
+  </section>
 
-  <button id="confirm" disabled>CONFIRM ATTENDANCE</button>
-</div>
+  <div id="result">Waiting...</div>
 
-<div id="result">Waiting...</div>
-
-<p class="footer">NOVA COMPUTER SCIENCE SOCIETY</p>
+  <p class="footer">NOVA COMPUTER SCIENCE SOCIETY</p>
 
 </div>
 
@@ -235,6 +276,7 @@ function setResult(message) {
   result.innerText = message;
 }
 
+/* JSONP connection */
 function apiRequest(action, params = {}) {
   return new Promise((resolve, reject) => {
     const callbackName =
@@ -242,13 +284,26 @@ function apiRequest(action, params = {}) {
       Math.floor(Math.random() * 100000);
 
     const script = document.createElement("script");
+    let finished = false;
 
-    const cleanup = () => {
+    const timer = setTimeout(() => {
+      if (!finished) {
+        finished = true;
+        delete window[callbackName];
+        script.remove();
+        reject(new Error("Request timed out"));
+      }
+    }, 15000);
+
+    function cleanup() {
+      clearTimeout(timer);
       delete window[callbackName];
       script.remove();
-    };
+    }
 
     window[callbackName] = function(response) {
+      if (finished) return;
+      finished = true;
       cleanup();
       resolve(response);
     };
@@ -262,21 +317,17 @@ function apiRequest(action, params = {}) {
     script.src = SCRIPT_URL + "?" + query.toString();
 
     script.onerror = function() {
+      if (finished) return;
+      finished = true;
       cleanup();
       reject(new Error("Connection failed"));
     };
 
     document.body.appendChild(script);
-
-    setTimeout(() => {
-      if (window[callbackName]) {
-        cleanup();
-        reject(new Error("Request timed out"));
-      }
-    }, 15000);
   });
 }
 
+/* Ticket number */
 function getTicketID() {
   const digits = ticketInput.value.trim();
 
@@ -287,6 +338,7 @@ function getTicketID() {
   return "NOVA-" + digits;
 }
 
+/* Check-in */
 async function processAttendance(qrData) {
   if (isProcessing) return;
 
@@ -306,16 +358,17 @@ async function processAttendance(qrData) {
       adminName
     });
 
-    const status = response.status;
-
-    if (status === "SUCCESS") {
+    if (response.status === "SUCCESS") {
       setResult("SUCCESS: ATTENDANCE REGISTERED");
-    } else if (status === "ALREADY CHECKED IN") {
+    } else if (response.status === "ALREADY CHECKED IN") {
       setResult("WARNING: ALREADY CHECKED IN");
-    } else if (status === "INVALID") {
+    } else if (response.status === "INVALID") {
       setResult("ERROR: INVALID TICKET");
     } else {
-      setResult("ERROR: " + (response.message || status || "Unknown error"));
+      setResult(
+        "ERROR: " +
+        (response.message || response.status || "Unknown error")
+      );
     }
 
   } catch (error) {
@@ -324,16 +377,19 @@ async function processAttendance(qrData) {
 
   setTimeout(() => {
     isProcessing = false;
+
     if (isRunning) {
       setResult("Ready for next ticket.");
     }
   }, 2500);
 }
 
+/* QR scan */
 async function onScanSuccess(decodedText) {
   await processAttendance(decodedText);
 }
 
+/* Start camera */
 startButton.onclick = async function() {
   if (!adminSelect.value) {
     setResult("Please select an admin first.");
@@ -356,6 +412,7 @@ startButton.onclick = async function() {
         fps: 15,
         qrbox: function(width, height) {
           const size = Math.min(width, height, 300);
+
           return {
             width: Math.floor(size * 0.75),
             height: Math.floor(size * 0.75)
@@ -377,6 +434,7 @@ startButton.onclick = async function() {
   }
 };
 
+/* Stop camera */
 stopButton.onclick = async function() {
   if (scanner && isRunning) {
     try {
@@ -395,6 +453,7 @@ stopButton.onclick = async function() {
   }
 };
 
+/* Find ticket manually */
 document.getElementById("lookup").onclick = async function() {
   const ticketID = getTicketID();
 
@@ -438,11 +497,14 @@ document.getElementById("lookup").onclick = async function() {
     }
 
   } catch (error) {
-    studentInfo.innerText = "Could not retrieve student information.";
+    studentInfo.innerText =
+      "Could not retrieve student information.";
+
     setResult("ERROR: " + error.message);
   }
 };
 
+/* Confirm manual attendance */
 confirmButton.onclick = async function() {
   if (!currentTicket) return;
 
@@ -451,20 +513,26 @@ confirmButton.onclick = async function() {
     return;
   }
 
+  const ticketToConfirm = currentTicket;
+
   confirmButton.disabled = true;
   setResult("Registering attendance...");
 
-  await processAttendance(currentTicket);
+  await processAttendance(ticketToConfirm);
 
   currentTicket = "";
   studentInfo.innerText = "Attendance request completed.";
 };
 
+/* Validate manual input */
 ticketInput.addEventListener("input", function() {
   this.value = this.value.replace(/\D/g, "").slice(0, 5);
+
   currentTicket = "";
   confirmButton.disabled = true;
-  studentInfo.innerText = "Student information will appear here.";
+
+  studentInfo.innerText =
+    "Student information will appear here.";
 });
 </script>
 
