@@ -4,7 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NOVA Scanner Test</title>
+
 <script src="https://unpkg.com/html5-qrcode"></script>
+
 <style>
 body {
   background: #101827;
@@ -13,12 +15,17 @@ body {
   text-align: center;
   padding: 20px;
 }
-h1 { color: #00d4ff; }
+
+h1 {
+  color: #00d4ff;
+}
+
 #reader {
   width: 100%;
   max-width: 400px;
   margin: 20px auto;
 }
+
 button {
   padding: 15px 25px;
   background: #00d4ff;
@@ -26,4 +33,51 @@ button {
   border-radius: 8px;
   font-size: 17px;
 }
-#result { margin-top: 20
+
+#result {
+  margin-top: 20px;
+  font-size: 18px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>NOVA</h1>
+<h2>CYBER SECURITY EVENT</h2>
+<p>CAMERA TEST</p>
+
+<div id="reader"></div>
+
+<button id="start">START CAMERA</button>
+
+<div id="result">Waiting...</div>
+
+<script>
+let scanner;
+
+document.getElementById("start").onclick = async function() {
+  const result = document.getElementById("result");
+
+  try {
+    scanner = new Html5Qrcode("reader");
+
+    result.innerText = "Starting camera...";
+
+    await scanner.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: 250 },
+      function(decodedText) {
+        result.innerText = "QR detected: " + decodedText;
+      }
+    );
+
+    result.innerText = "Camera is working!";
+  } catch(error) {
+    result.innerText = "Camera Error: " + error;
+  }
+};
+</script>
+
+</body>
+</html>
