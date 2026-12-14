@@ -1,12 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NOVA Attendance Scanner</title>
-  <script src="https://unpkg.com/html5-qrcode"></script>
-
-  <style>
+  <script src="https://unpkg.com/html5-qrcode"></script>  <style>
     :root {
       --bg: #030a18;
       --panel: #08172f;
@@ -38,4 +35,608 @@
     }
 
     .header {
-      text-align
+      text-align: center;
+      padding: 22px 60px 20px;
+    }
+
+    .logo {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 30px;
+      letter-spacing: 5px;
+      color: #fff;
+    }
+
+    .header p {
+      margin: 9px 0 0;
+      color: #9eb9e8;
+      font-size: 13px;
+      letter-spacing: 1.5px;
+    }
+
+    .card {
+      background: linear-gradient(150deg, #0c2040, #07152c);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 18px 45px rgba(0,0,0,.35);
+    }
+
+    .section-title {
+      margin: 0 0 16px;
+      font-size: 17px;
+      color: #dce9ff;
+      font-weight: 600;
+    }
+
+    label {
+      display: block;
+      margin: 18px 0 8px;
+      color: #b9cbea;
+      font-size: 13px;
+    }
+
+    input, select {
+      width: 100%;
+      min-height: 48px;
+      padding: 13px 14px;
+      color: #fff;
+      background: #030e22;
+      border: 1px solid rgba(91,145,230,.38);
+      border-radius: 12px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color .25s, box-shadow .25s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--blue-light);
+      box-shadow: 0 0 0 3px rgba(52,120,232,.18);
+    }
+
+    select option {
+      background: #07152d;
+      color: #fff;
+    }
+
+    /* Manual Ticket Prefix */
+    .ticket-input-group {
+      display: flex;
+      width: 100%;
+      align-items: stretch;
+    }
+
+    .ticket-prefix {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 15px;
+      min-height: 48px;
+      background: #142b4d;
+      border: 1px solid rgba(91,145,230,.38);
+      border-right: none;
+      border-radius: 12px 0 0 12px;
+      color: #4b8fff;
+      font-size: 15px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+
+    .ticket-input-group input {
+      min-width: 0;
+      flex: 1;
+      border-radius: 0 12px 12px 0;
+    }
+
+    button {
+      width: 100%;
+      min-height: 50px;
+      padding: 14px 20px;
+      margin-top: 15px;
+      border: 1px solid rgba(120,170,255,.28);
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2868d7, #123d82);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: background .25s ease, transform .25s ease,
+                  box-shadow .25s ease, border-color .25s ease;
+      box-shadow:
+        0 5px 14px rgba(0,0,0,.25),
+        inset 0 1px 0 rgba(255,255,255,.12);
+    }
+
+    button:hover {
+      background: linear-gradient(135deg, #397ff0, #1b52a5);
+      border-color: rgba(145,190,255,.55);
+      transform: translateY(-2px);
+      box-shadow:
+        0 8px 20px rgba(20,75,160,.35),
+        inset 0 1px 0 rgba(255,255,255,.15);
+    }
+
+    button:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 6px rgba(0,0,0,.25);
+    }
+
+    button:focus-visible {
+      outline: 3px solid rgba(100,160,255,.55);
+      outline-offset: 3px;
+    }
+
+    button:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    button.secondary {
+      background: linear-gradient(135deg, #142b4d, #09182e);
+      border-color: rgba(100,155,240,.25);
+    }
+
+    button.secondary:hover {
+      background: linear-gradient(135deg, #1d3c68, #102748);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 25px 0;
+    }
+
+    .scanner-panel {
+      display: none;
+      position: relative;
+      margin-top: 12px;
+      padding: 42px 10px 10px;
+      overflow: hidden;
+      border: 1px solid rgba(91,145,230,.4);
+      border-radius: 15px;
+      background: #020713;
+    }
+
+    .scanner-panel.visible {
+      display: block;
+    }
+
+    .scanner-close {
+      position: absolute;
+      top: 7px;
+      right: 8px;
+      z-index: 10;
+      width: 34px;
+      min-height: 34px;
+      height: 34px;
+      margin: 0;
+      padding: 0;
+      border: 1px solid rgba(255,120,120,.35);
+      border-radius: 9px;
+      background: #351725;
+      color: #ffb6b6;
+      font-size: 23px;
+      line-height: 1;
+      letter-spacing: 0;
+      box-shadow: none;
+    }
+
+    .scanner-close:hover {
+      background: #762b3c;
+      border-color: #ff8b9a;
+      color: #fff;
+      transform: none;
+      box-shadow: 0 3px 10px rgba(0,0,0,.3);
+    }
+
+    #reader {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 10px;
+      background: #020713;
+    }
+
+    #reader video {
+      border-radius: 10px;
+    }
+
+    .status {
+      display: none;
+      padding: 14px;
+      margin-top: 17px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #06142a;
+      color: #dce9ff;
+      line-height: 1.6;
+      font-size: 14px;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+
+    .status.success {
+      display: block;
+      border-color: rgba(50,200,130,.45);
+      background: rgba(20,100,70,.18);
+      color: #8ff0bd;
+    }
+
+    .status.error {
+      display: block;
+      border-color: rgba(255,90,90,.4);
+      background: rgba(120,30,40,.18);
+      color: #ffaaaa;
+    }
+
+    .status.info {
+      display: block;
+      color: #c4d9ff;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 20px;
+      color: #7289ad;
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+
+    @media (max-width: 420px) {
+      body { padding: 18px 12px; }
+      .card { padding: 18px; }
+      .header h1 { font-size: 25px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      button, input, select { transition: none; }
+    }
+  </style></head><body>
+  <main class="container">
+    <img src="nova-logo.jpg" alt="NOVA Logo" class="logo"><header class="header">
+  <h1>NOVA</h1>
+  <p>COMPUTER SCIENCE SOCIETY</p>
+</header>
+
+<section class="card">
+  <h2 class="section-title">Attendance Scanner</h2>
+
+  <label for="adminName">Select Administrator</label>
+  <select id="adminName">
+    <option value="">Select your name</option>
+    <option value="NOVA Admin 1">NOVA Admin 1</option>
+    <option value="NOVA Admin 2">NOVA Admin 2</option>
+    <option value="NOVA Admin 3">NOVA Admin 3</option>
+  </select>
+
+  <div class="divider"></div>
+
+  <h2 class="section-title">Scan QR Code</h2>
+
+  <div id="scannerPanel" class="scanner-panel">
+    <button
+      type="button"
+      class="scanner-close"
+      aria-label="Close scanner"
+      title="Close scanner"
+      onclick="closeScanner()">
+      ×
+    </button>
+
+    <div id="reader"></div>
+  </div>
+
+  <button id="startButton" type="button" onclick="startScanner()">
+    START CAMERA
+  </button>
+
+  <button id="stopButton" class="secondary" type="button"
+    onclick="stopScanner()" disabled>
+    STOP CAMERA
+  </button>
+
+  <div class="divider"></div>
+
+  <h2 class="section-title">Manual Ticket Entry</h2>
+
+  <label for="ticketNumber">Ticket ID</label>
+
+  <div class="ticket-input-group">
+    <span class="ticket-prefix" aria-label="Fixed prefix">NOVA-</span>
+    <input
+      id="ticketNumber"
+      type="text"
+      placeholder="001"
+      inputmode="numeric"
+      autocomplete="off"
+      maxlength="5"
+      aria-label="Ticket number digits">
+  </div>
+
+  <button type="button" onclick="submitManualTicket()">
+    CONFIRM ATTENDANCE
+  </button>
+
+  <div id="statusBox" class="status"
+    role="status" aria-live="polite"></div>
+</section>
+
+<footer class="footer">
+  NOVA COMPUTER SCIENCE SOCIETY
+</footer>
+
+  </main>  <script>
+    const SCRIPT_URL =
+      "https://script.google.com/macros/s/AKfycbzNvjMii1uvdS2z6JPv2V0FD5Ve3-0R-dpLiAMECImqQyFr-m_NJU6kyqK-pvJy4_Yw/exec";
+
+    let scanner = null;
+    let scannerRunning = false;
+    let processing = false;
+
+    const statusBox = document.getElementById("statusBox");
+    const scannerPanel = document.getElementById("scannerPanel");
+
+    function showStatus(message, type = "info") {
+      statusBox.textContent = message;
+      statusBox.className = "status " + type;
+    }
+
+    function getAdminName() {
+      return document.getElementById("adminName").value;
+    }
+
+    function validateAdmin() {
+      if (!getAdminName()) {
+        showStatus("Please select an administrator first.", "error");
+        return false;
+      }
+      return true;
+    }
+
+    // Extract NOVA Ticket ID from QR text or JSON
+    function normalizeTicket(rawData) {
+      let text = String(rawData || "").trim();
+
+      try {
+        const parsed = JSON.parse(text);
+
+        if (parsed && parsed.ticketID) {
+          text = String(parsed.ticketID);
+        }
+      } catch (error) {
+        // QR may contain the ticket ID directly
+      }
+
+      const match = text.toUpperCase().match(/NOVA-\d{3,}/);
+
+      return match ? match[0] : "";
+    }
+
+    function apiRequest(params) {
+      return new Promise((resolve, reject) => {
+        const callbackName =
+          "novaCallback_" + Date.now() + "_" +
+          Math.floor(Math.random() * 100000);
+
+        const script = document.createElement("script");
+
+        const timeout = setTimeout(() => {
+          cleanup();
+          reject(new Error("Connection timed out. Please try again."));
+        }, 15000);
+
+        function cleanup() {
+          clearTimeout(timeout);
+          delete window[callbackName];
+          script.remove();
+        }
+
+        window[callbackName] = function(response) {
+          cleanup();
+          resolve(response);
+        };
+
+        const query = new URLSearchParams({
+          ...params,
+          callback: callbackName
+        });
+
+        script.src = SCRIPT_URL + "?" + query.toString();
+
+        script.onerror = function() {
+          cleanup();
+          reject(new Error("Could not connect to the attendance system."));
+        };
+
+        document.body.appendChild(script);
+      });
+    }
+
+    async function processAttendance(qrData) {
+      if (processing) return;
+      if (!validateAdmin()) return;
+
+      const ticketID = normalizeTicket(qrData);
+
+      if (!ticketID) {
+        showStatus("Invalid NOVA QR Code or Ticket ID.", "error");
+        return;
+      }
+
+      processing = true;
+      showStatus("Checking ticket...", "info");
+
+      try {
+        const response = await apiRequest({
+          action: "checkIn",
+          qrData: ticketID,
+          adminName: getAdminName()
+        });
+
+        if (!response || !response.status) {
+          throw new Error("Unexpected response from the server.");
+        }
+
+        if (response.status === "SUCCESS") {
+          showStatus(
+            "Attendance confirmed successfully!\n" +
+            "Name: " + (response.name || "Not provided") + "\n" +
+            "Ticket: " + (response.ticketID || ticketID),
+            "success"
+          );
+
+        } else if (response.status === "ALREADY CHECKED IN") {
+          showStatus(
+            "This ticket has already been checked in.\n" +
+            "Name: " + (response.name || "") + "\n" +
+            "Ticket: " + (response.ticketID || ticketID),
+            "error"
+          );
+
+        } else if (response.status === "INVALID") {
+          showStatus("Invalid ticket. Please check the Ticket ID.", "error");
+
+        } else {
+          showStatus(response.message || "Could not confirm attendance.", "error");
+        }
+
+      } catch (error) {
+        showStatus(error.message || "An error occurred.", "error");
+
+      } finally {
+        processing = false;
+      }
+    }
+
+    async function startScanner() {
+      if (!validateAdmin()) return;
+      if (scannerRunning) return;
+
+      if (typeof Html5Qrcode === "undefined") {
+        showStatus(
+          "QR scanner library could not load. Check your internet connection.",
+          "error"
+        );
+        return;
+      }
+
+      try {
+        scannerPanel.classList.add("visible");
+
+        if (!scanner) {
+          scanner = new Html5Qrcode("reader");
+        }
+
+        await scanner.start(
+          { facingMode: "environment" },
+          {
+            fps: 15,
+            qrbox: function(viewfinderWidth, viewfinderHeight) {
+              const size = Math.floor(
+                Math.min(viewfinderWidth, viewfinderHeight) * .7
+              );
+
+              return { width: size, height: size };
+            }
+          },
+          async function(decodedText) {
+            if (processing) return;
+
+            await stopScanner();
+            await processAttendance(decodedText);
+          },
+          function() {}
+        );
+
+        scannerRunning = true;
+
+        document.getElementById("startButton").disabled = true;
+        document.getElementById("stopButton").disabled = false;
+
+        showStatus("Camera is ready. Point it at a NOVA QR code.", "info");
+
+      } catch (error) {
+        scannerPanel.classList.remove("visible");
+        scannerRunning = false;
+
+        document.getElementById("startButton").disabled = false;
+        document.getElementById("stopButton").disabled = true;
+
+        showStatus(
+          "Could not start the camera. Check camera permission and try again.",
+          "error"
+        );
+      }
+    }
+
+    async function stopScanner() {
+      if (!scanner || !scannerRunning) return;
+
+      try {
+        await scanner.stop();
+        scannerRunning = false;
+
+        document.getElementById("startButton").disabled = false;
+        document.getElementById("stopButton").disabled = true;
+
+      } catch (error) {
+        showStatus("Could not stop the camera correctly.", "error");
+      }
+    }
+
+    async function closeScanner() {
+      await stopScanner();
+      scannerPanel.classList.remove("visible");
+    }
+
+    // Manual entry: user enters digits only.
+    // NOVA- is added automatically and cannot be edited.
+    async function submitManualTicket() {
+      if (!validateAdmin()) return;
+
+      const number = document
+        .getElementById("ticketNumber")
+        .value.trim();
+
+      if (!/^\d{3,5}$/.test(number)) {
+        showStatus(
+          "Enter the ticket digits only, for example 001.",
+          "error"
+        );
+        return;
+      }
+
+      const ticketID = "NOVA-" + number;
+
+      await processAttendance(ticketID);
+    }
+
+    // Allow digits only in the manual ticket field
+    document
+      .getElementById("ticketNumber")
+      .addEventListener("input", function() {
+        this.value = this.value.replace(/\D/g, "").slice(0, 5);
+      });
+
+    document
+      .getElementById("ticketNumber")
+      .addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+          submitManualTicket();
+        }
+      });
+  </script></body>
+</html>
