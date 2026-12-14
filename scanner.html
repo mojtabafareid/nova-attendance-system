@@ -14,9 +14,7 @@
       --border: rgba(91,145,230,.25);
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -111,7 +109,6 @@
       color: #fff;
     }
 
-    /* Professional NOVA buttons */
     button {
       width: 100%;
       min-height: 50px;
@@ -173,16 +170,59 @@
       margin: 25px 0;
     }
 
+    /* Scanner frame and close button */
+    .scanner-panel {
+      display: none;
+      position: relative;
+      margin-top: 12px;
+      padding: 42px 10px 10px;
+      overflow: hidden;
+      border: 1px solid rgba(91,145,230,.4);
+      border-radius: 15px;
+      background: #020713;
+    }
+
+    .scanner-panel.visible {
+      display: block;
+    }
+
+    .scanner-close {
+      position: absolute;
+      top: 7px;
+      right: 8px;
+      z-index: 10;
+      width: 34px;
+      min-height: 34px;
+      height: 34px;
+      margin: 0;
+      padding: 0;
+      border: 1px solid rgba(255,120,120,.35);
+      border-radius: 9px;
+      background: #351725;
+      color: #ffb6b6;
+      font-size: 23px;
+      line-height: 1;
+      letter-spacing: 0;
+      box-shadow: none;
+    }
+
+    .scanner-close:hover {
+      background: #762b3c;
+      border-color: #ff8b9a;
+      color: #fff;
+      transform: none;
+      box-shadow: 0 3px 10px rgba(0,0,0,.3);
+    }
+
     #reader {
       width: 100%;
       overflow: hidden;
-      border: 1px solid rgba(91,145,230,.35);
-      border-radius: 14px;
+      border-radius: 10px;
       background: #020713;
     }
 
     #reader video {
-      border-radius: 12px;
+      border-radius: 10px;
     }
 
     .status {
@@ -227,23 +267,13 @@
     }
 
     @media (max-width: 420px) {
-      body {
-        padding: 18px 12px;
-      }
-
-      .card {
-        padding: 18px;
-      }
-
-      .header h1 {
-        font-size: 25px;
-      }
+      body { padding: 18px 12px; }
+      .card { padding: 18px; }
+      .header h1 { font-size: 25px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      button, input, select {
-        transition: none;
-      }
+      button, input, select { transition: none; }
     }
   </style></head><body>
   <main class="container"><img src="nova-logo.jpg" alt="NOVA Logo" class="logo">
@@ -269,7 +299,18 @@
 
   <h2 class="section-title">Scan QR Code</h2>
 
-  <div id="reader"></div>
+  <div id="scannerPanel" class="scanner-panel">
+    <button
+      type="button"
+      class="scanner-close"
+      aria-label="Close scanner"
+      title="Close scanner"
+      onclick="closeScanner()">
+      ×
+    </button>
+
+    <div id="reader"></div>
+  </div>
 
   <button id="startButton" type="button" onclick="startScanner()">
     START CAMERA
@@ -314,6 +355,7 @@
     let processing = false;
 
     const statusBox = document.getElementById("statusBox");
+    const scannerPanel = document.getElementById("scannerPanel");
 
     function showStatus(message, type = "info") {
       statusBox.textContent = message;
@@ -339,6 +381,7 @@
           Math.floor(Math.random() * 100000);
 
         const script = document.createElement("script");
+
         const timeout = setTimeout(() => {
           cleanup();
           reject(new Error("Connection timed out. Please try again."));
@@ -416,6 +459,8 @@
       if (scannerRunning) return;
 
       try {
+        scannerPanel.classList.add("visible");
+
         if (!scanner) {
           scanner = new Html5Qrcode("reader");
         }
@@ -443,9 +488,16 @@
         scannerRunning = true;
         document.getElementById("startButton").disabled = true;
         document.getElementById("stopButton").disabled = false;
+
         showStatus("Camera is ready. Point it at a NOVA QR code.", "info");
 
       } catch (error) {
+        scannerPanel.classList.remove("visible");
+        scannerRunning = false;
+
+        document.getElementById("startButton").disabled = false;
+        document.getElementById("stopButton").disabled = true;
+
         showStatus(
           "Could not start the camera. Check camera permission and try again.",
           "error"
@@ -459,11 +511,18 @@
       try {
         await scanner.stop();
         scannerRunning = false;
+
         document.getElementById("startButton").disabled = false;
         document.getElementById("stopButton").disabled = true;
+
       } catch (error) {
         showStatus("Could not stop the camera correctly.", "error");
       }
+    }
+
+    async function closeScanner() {
+      await stopScanner();
+      scannerPanel.classList.remove("visible");
     }
 
     async function submitManualTicket() {
