@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NOVA Scanner Test</title>
+
+<title>NOVA Attendance Scanner</title>
 
 <script src="https://unpkg.com/html5-qrcode"></script>
 
@@ -11,72 +12,263 @@
 body {
   background: #101827;
   color: white;
-  font-family: Arial;
+  font-family: Arial, sans-serif;
   text-align: center;
   padding: 20px;
 }
 
 h1 {
   color: #00d4ff;
+  font-size: 36px;
+}
+
+h2 {
+  font-size: 20px;
+}
+
+.container {
+  max-width: 450px;
+  margin: auto;
+}
+
+select, button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 15px;
+  border-radius: 8px;
+  font-size: 17px;
+  border: none;
+}
+
+select {
+  background: white;
+  color: #101827;
+}
+
+button {
+  background: #00d4ff;
+  color: #101827;
+  font-weight: bold;
+}
+
+button:disabled {
+  opacity: 0.5;
 }
 
 #reader {
   width: 100%;
-  max-width: 400px;
   margin: 20px auto;
-}
-
-button {
-  padding: 15px 25px;
-  background: #00d4ff;
-  border: none;
-  border-radius: 8px;
-  font-size: 17px;
 }
 
 #result {
   margin-top: 20px;
-  font-size: 18px;
+  padding: 15px;
+  background: #1e293b;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  font-size: 17px;
 }
 </style>
 </head>
 
 <body>
 
+<div class="container">
+
 <h1>NOVA</h1>
 <h2>CYBER SECURITY EVENT</h2>
-<p>CAMERA TEST</p>
+<p>ATTENDANCE SCANNER</p>
+
+<label for="admin">SELECT ADMIN</label>
+
+<select id="admin">
+  <option value="">Select Admin</option>
+  <option value="NOVA Admin 1">NOVA Admin 1</option>
+  <option value="NOVA Admin 2">NOVA Admin 2</option>
+  <option value="NOVA Admin 3">NOVA Admin 3</option>
+</select>
 
 <div id="reader"></div>
 
-<button id="start">START CAMERA</button>
+<button id="start">START SCANNER</button>
+<button id="stop" disabled>STOP CAMERA</button>
 
 <div id="result">Waiting...</div>
 
-<script>
-let scanner;
+</div>
 
-document.getElementById("start").onclick = async function() {
-  const result = document.getElementById("result");
+<script>
+
+const SCRIPT_URL =
+"https://script.google.com/macros/s/AKfycbzNvjMii1uvdS2z6JPv2V0FD5Ve3-0R-dpLiAMECImqQyFr-m_NJU6kyqK-pvJy4_Yw/exec";
+
+let scanner = null;
+let isProcessing = false;
+let isRunning = false;
+
+const result = document.getElementById("result");
+const startButton = document.getElementById("start");
+const stopButton = document.getElementById("stop");
+const adminSelect = document.getElementById("admin");
+
+
+// إرسال التذكرة إلى Google Apps Script
+function sendAttendance(qrData, adminName) {
+
+  return new Promise((resolve, reject) => {
+
+    const callbackName = "novaCallback";
+
+    window[callbackName] = function(response) {
+      delete window[callbackName];
+      script.remove();
+
+      resolve(response.result);
+    };
+
+    const script = document.createElement("script");
+
+    const params = new URLSearchParams({
+      action: "checkIn",
+      qrData: qrData,
+      adminName: adminName,
+      callback: callbackName
+    });
+
+    script.src = SCRIPT_URL + "?" + params.toString();
+
+    script.onerror = function() {
+      delete window[callbackName];
+      script.remove();
+      reject(new Error("Connection failed"));
+    };
+
+    document.body.appendChild(script);
+
+  });
+
+}
+
+
+// عند قراءة QR Code
+async function onScanSuccess(decodedText) {
+
+  if (isProcessing) return;
+
+  isProcessing = true;
+
+  result.innerText = "Checking ticket...";
 
   try {
+
+    const adminName = adminSelect.value;
+
+    const response = await sendAttendance(
+      decodedText,
+      adminName
+    );
+
+    if (response === "SUCCESS") {
+      result.innerText = "SUCCESS: ATTENDANCE REGISTERED";
+    }
+
+    else if (response === "ALREADY CHECKED IN") {
+      result.innerText = "WARNING: ALREADY CHECKED IN";
+    }
+
+    else if (response === "INVALID TICKET") {
+      result.innerText = "ERROR: INVALID TICKET";
+    }
+
+    else if (response === "INVALID ADMIN") {
+      result.innerText = "ERROR: SELECT ADMIN";
+    }
+
+    else {
+      result.innerText = "RESULT: " + response;
+    }
+
+  } catch(error) {
+
+    result.innerText = "ERROR: " + error.message;
+
+  }
+
+  setTimeout(() => {
+    isProcessing = false;
+    if (isRunning) {
+      result.innerText += "\nReady for next ticket.";
+    }
+  }, 2500);
+
+}
+
+
+// تشغيل الكاميرا
+startButton.onclick = async function() {
+
+  if (!adminSelect.value) {
+    result.innerText = "Please select an admin first.";
+    return;
+  }
+
+  try {
+
     scanner = new Html5Qrcode("reader");
 
     result.innerText = "Starting camera...";
 
     await scanner.start(
       { facingMode: "environment" },
-      { fps: 10, qrbox: 250 },
-      function(decodedText) {
-        result.innerText = "QR detected: " + decodedText;
-      }
+      {
+        fps: 10,
+        qrbox: 250
+      },
+      onScanSuccess
     );
 
-    result.innerText = "Camera is working!";
+    isRunning = true;
+
+    startButton.disabled = true;
+    stopButton.disabled = false;
+
+    result.innerText = "Camera is working. Scan a ticket.";
+
   } catch(error) {
+
     result.innerText = "Camera Error: " + error;
+
   }
+
 };
+
+
+// إيقاف الكاميرا
+stopButton.onclick = async function() {
+
+  if (scanner && isRunning) {
+
+    try {
+      await scanner.stop();
+      await scanner.clear();
+
+      isRunning = false;
+
+      startButton.disabled = false;
+      stopButton.disabled = true;
+
+      result.innerText = "Camera stopped.";
+
+    } catch(error) {
+
+      result.innerText = "Stop Error: " + error;
+
+    }
+
+  }
+
+};
+
 </script>
 
 </body>
