@@ -3,113 +3,264 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
 <title>NOVA Attendance Scanner</title>
-
 <script src="https://unpkg.com/html5-qrcode"></script>
 
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
+  margin: 0;
+  padding: 22px 14px;
   background: #101827;
   color: white;
   font-family: Arial, sans-serif;
   text-align: center;
-  padding: 20px;
-}
-
-h1 {
-  color: #00d4ff;
-  font-size: 36px;
 }
 
 .container {
-  max-width: 450px;
+  max-width: 440px;
   margin: auto;
+}
+
+.header {
+  margin-bottom: 22px;
+}
+
+.logo {
+  font-size: 38px;
+  font-weight: 900;
+  color: #00d4ff;
+  letter-spacing: 5px;
+}
+
+.subtitle {
+  color: #aab8cc;
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+.panel {
+  background: #1b2940;
+  border: 1px solid #34445e;
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  text-align: left;
+  margin-bottom: 9px;
+  color: #cbd5e1;
+  font-size: 13px;
 }
 
 select, button {
   width: 100%;
-  padding: 15px;
-  margin-top: 15px;
-  border-radius: 8px;
-  font-size: 17px;
-  border: none;
+  min-height: 48px;
+  border-radius: 10px;
+  font-size: 15px;
+  padding: 12px;
 }
 
 select {
-  background: white;
-  color: #101827;
+  background: #263750;
+  color: white;
+  border: 1px solid #50617b;
 }
 
 button {
-  background: #00d4ff;
-  color: #101827;
+  border: none;
   font-weight: bold;
+  cursor: pointer;
+  margin-top: 10px;
 }
 
 button:disabled {
-  opacity: 0.5;
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.start {
+  background: #00d4ff;
+  color: #101827;
+}
+
+.stop {
+  background: #334155;
+  color: white;
 }
 
 #reader {
   width: 100%;
-  margin: 20px auto;
+  max-width: 330px;
+  margin: 14px auto;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.camera-title {
+  font-size: 14px;
+  color: #b9c7da;
+  margin-bottom: 8px;
 }
 
 #result {
-  margin-top: 20px;
-  padding: 15px;
-  background: #1e293b;
-  border-radius: 8px;
-  font-size: 17px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #263750;
+  color: #dbeafe;
+  font-size: 14px;
+  margin-top: 12px;
+}
+
+#student {
+  text-align: left;
+  display: none;
+}
+
+.student-title {
+  color: #00d4ff;
+  font-weight: bold;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.info {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #34445e;
+  font-size: 14px;
+}
+
+.info span:first-child {
+  color: #aab8cc;
+}
+
+.info span:last-child {
+  text-align: right;
   overflow-wrap: anywhere;
+}
+
+#notice {
+  display: none;
+  padding: 12px;
+  border-radius: 10px;
+  margin-top: 12px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.success {
+  display: block !important;
+  background: #14532d;
+  color: #bbf7d0;
+}
+
+.warning {
+  display: block !important;
+  background: #713f12;
+  color: #fef3c7;
+}
+
+.error {
+  display: block !important;
+  background: #7f1d1d;
+  color: #fee2e2;
+}
+
+.footer {
+  color: #718096;
+  font-size: 11px;
+  margin-top: 22px;
 }
 </style>
 </head>
 
 <body>
-
 <div class="container">
 
-<h1>NOVA</h1>
-<h2>CYBER SECURITY EVENT</h2>
-<p>FAST ATTENDANCE SCANNER</p>
+  <header class="header">
+    <div class="logo">NOVA</div>
+    <div class="subtitle">CYBER SECURITY EVENT</div>
+    <p>ATTENDANCE SCANNER</p>
+  </header>
 
-<label for="admin">SELECT ADMIN</label>
+  <section class="panel">
+    <label for="admin">SELECT ADMIN</label>
 
-<select id="admin">
-  <option value="">Select Admin</option>
-  <option value="NOVA Admin 1">NOVA Admin 1</option>
-  <option value="NOVA Admin 2">NOVA Admin 2</option>
-  <option value="NOVA Admin 3">NOVA Admin 3</option>
-</select>
+    <select id="admin">
+      <option value="">Select Admin</option>
+      <option value="NOVA Admin 1">NOVA Admin 1</option>
+      <option value="NOVA Admin 2">NOVA Admin 2</option>
+      <option value="NOVA Admin 3">NOVA Admin 3</option>
+    </select>
+  </section>
 
-<div id="reader"></div>
+  <section class="panel">
+    <div class="camera-title">QR CODE SCANNER</div>
 
-<button id="start">START SCANNER</button>
-<button id="stop" disabled>STOP CAMERA</button>
+    <div id="reader"></div>
 
-<div id="result">Waiting...</div>
+    <button id="start" class="start">START SCANNER</button>
+    <button id="stop" class="stop" disabled>STOP CAMERA</button>
+
+    <div id="result" role="status" aria-live="polite">
+      Waiting for scanner...
+    </div>
+  </section>
+
+  <section class="panel" id="student">
+    <div class="student-title">PARTICIPANT DETAILS</div>
+
+    <div class="info">
+      <span>Name</span>
+      <span id="studentName">-</span>
+    </div>
+
+    <div class="info">
+      <span>Ticket ID</span>
+      <span id="ticketID">-</span>
+    </div>
+
+    <div class="info">
+      <span>Admin</span>
+      <span id="adminName">-</span>
+    </div>
+
+    <div class="info">
+      <span>Attendance</span>
+      <span id="attendance">-</span>
+    </div>
+  </section>
+
+  <div id="notice" role="status" aria-live="assertive"></div>
+
+  <div class="footer">
+    NOVA ATTENDANCE SYSTEM
+  </div>
 
 </div>
 
 <script>
-
 const SCRIPT_URL =
 "https://script.google.com/macros/s/AKfycbzNvjMii1uvdS2z6JPv2V0FD5Ve3-0R-dpLiAMECImqQyFr-m_NJU6kyqK-pvJy4_Yw/exec";
 
 let scanner = null;
 let isProcessing = false;
 let isRunning = false;
-let audioContext = null;
 let callbackCounter = 0;
+let audioContext = null;
+let noticeTimer = null;
+let studentTimer = null;
 
-
-// صوت النجاح
 function playSuccessSound() {
-
   try {
-
     if (!audioContext) {
       audioContext = new (
         window.AudioContext ||
@@ -128,13 +279,7 @@ function playSuccessSound() {
     gain.connect(audioContext.destination);
 
     oscillator.frequency.value = 1000;
-    oscillator.type = "sine";
-
-    gain.gain.setValueAtTime(
-      0.25,
-      audioContext.currentTime
-    );
-
+    gain.gain.setValueAtTime(0.2, audioContext.currentTime);
     gain.gain.exponentialRampToValueAtTime(
       0.001,
       audioContext.currentTime + 0.2
@@ -143,24 +288,55 @@ function playSuccessSound() {
     oscillator.start();
     oscillator.stop(audioContext.currentTime + 0.2);
 
-  } catch(error) {
-    console.log("Sound error:", error);
+  } catch (error) {
+    console.log(error);
   }
-
 }
 
+function showNotice(message, type) {
+  const notice = document.getElementById("notice");
 
-// الاتصال بـ Google Apps Script
+  clearTimeout(noticeTimer);
+
+  notice.className = type;
+  notice.textContent = message;
+
+  noticeTimer = setTimeout(() => {
+    notice.className = "";
+    notice.textContent = "";
+  }, 3500);
+}
+
+function showStudent(data) {
+  document.getElementById("studentName").textContent =
+    data.name || "-";
+
+  document.getElementById("ticketID").textContent =
+    data.ticketID || "-";
+
+  document.getElementById("adminName").textContent =
+    data.adminName || "-";
+
+  document.getElementById("attendance").textContent =
+    data.attendance || "-";
+
+  document.getElementById("student").style.display = "block";
+
+  clearTimeout(studentTimer);
+
+  studentTimer = setTimeout(() => {
+    document.getElementById("student").style.display = "none";
+  }, 6000);
+}
+
 function sendAttendance(qrData, adminName) {
-
   return new Promise((resolve, reject) => {
 
-    const callbackName =
-      "novaCallback" + (++callbackCounter);
-
+    const callbackName = "novaCallback" + (++callbackCounter);
     const script = document.createElement("script");
 
     let finished = false;
+    let timeout;
 
     function cleanup() {
       delete window[callbackName];
@@ -168,26 +344,21 @@ function sendAttendance(qrData, adminName) {
       clearTimeout(timeout);
     }
 
-    const timeout = setTimeout(() => {
-
+    timeout = setTimeout(() => {
       if (finished) return;
-
       finished = true;
       cleanup();
-
       reject(new Error("Server timeout"));
-
     }, 15000);
 
     window[callbackName] = function(response) {
-
       if (finished) return;
 
       finished = true;
       cleanup();
 
-      resolve(response.result);
-
+      // النسخة الجديدة من Code.gs ترجع كائن البيانات مباشرة
+      resolve(response);
     };
 
     const params = new URLSearchParams({
@@ -197,118 +368,89 @@ function sendAttendance(qrData, adminName) {
       callback: callbackName
     });
 
-    script.src =
-      SCRIPT_URL + "?" + params.toString();
+    script.src = SCRIPT_URL + "?" + params.toString();
 
     script.onerror = function() {
-
       if (finished) return;
 
       finished = true;
       cleanup();
-
       reject(new Error("Connection failed"));
-
     };
 
     document.body.appendChild(script);
-
   });
-
 }
 
-
-// معالجة QR Code
 async function onScanSuccess(decodedText) {
-
   if (isProcessing) return;
 
   isProcessing = true;
 
-  document.getElementById("result").innerText =
-    "Reading ticket...";
+  const result = document.getElementById("result");
+  const adminName = document.getElementById("admin").value;
+
+  result.textContent = "Reading ticket...";
 
   try {
+    const response = await sendAttendance(decodedText, adminName);
 
-    const adminName =
-      document.getElementById("admin").value;
+    if (!response || !response.status) {
+      throw new Error("Invalid server response");
+    }
 
-    const response = await sendAttendance(
-      decodedText,
-      adminName
-    );
+    if (
+      response.status === "SUCCESS" ||
+      response.status === "ALREADY CHECKED IN"
+    ) {
+      showStudent(response);
+    }
 
-    const result =
-      document.getElementById("result");
-
-    if (response === "SUCCESS") {
-
-      result.innerText =
-        "SUCCESS! ATTENDANCE REGISTERED";
-
+    if (response.status === "SUCCESS") {
+      result.textContent = "Registration confirmed";
+      showNotice("✓ ATTENDANCE REGISTERED SUCCESSFULLY", "success");
       playSuccessSound();
-
     }
 
-    else if (response === "ALREADY CHECKED IN") {
-
-      result.innerText =
-        "ALREADY CHECKED IN";
-
+    else if (response.status === "ALREADY CHECKED IN") {
+      result.textContent = "Ticket already registered";
+      showNotice("! THIS TICKET WAS REGISTERED BEFORE", "warning");
     }
 
-    else if (response === "INVALID TICKET") {
-
-      result.innerText =
-        "INVALID TICKET";
-
+    else if (response.status === "INVALID TICKET") {
+      result.textContent = "Invalid ticket";
+      showNotice("✕ INVALID TICKET", "error");
     }
 
     else {
-
-      result.innerText = response;
-
+      result.textContent = response.message || "Registration error";
+      showNotice("✕ " + (response.message || "ERROR"), "error");
     }
 
-  } catch(error) {
-
-    document.getElementById("result").innerText =
-      "ERROR: " + error.message;
-
+  } catch (error) {
+    result.textContent = "Connection error";
+    showNotice("✕ " + error.message, "error");
   }
 
-  // الاستعداد للتذكرة التالية
   setTimeout(() => {
-
     isProcessing = false;
 
     if (isRunning) {
-      document.getElementById("result").innerText =
-        "READY FOR NEXT TICKET";
+      result.textContent = "READY FOR NEXT TICKET";
     }
-
-  }, 700);
-
+  }, 900);
 }
 
-
-// تشغيل الكاميرا
-document.getElementById("start").onclick =
-async function() {
-
-  const adminName =
-    document.getElementById("admin").value;
-
-  const result =
-    document.getElementById("result");
+document.getElementById("start").onclick = async function() {
+  const adminName = document.getElementById("admin").value;
+  const result = document.getElementById("result");
 
   if (!adminName) {
-    result.innerText = "PLEASE SELECT ADMIN";
+    result.textContent = "PLEASE SELECT ADMIN";
     return;
   }
 
   try {
-
     audioContext = new (
       window.AudioContext ||
       window.webkitAudioContext
@@ -318,23 +460,16 @@ async function() {
 
     scanner = new Html5Qrcode("reader");
 
-    result.innerText = "Starting camera...";
+    result.textContent = "Starting camera...";
 
     await scanner.start(
-
       { facingMode: "environment" },
-
       {
         fps: 20,
-        qrbox: {
-          width: 220,
-          height: 220
-        },
+        qrbox: { width: 220, height: 220 },
         aspectRatio: 1
       },
-
       onScanSuccess
-
     );
 
     isRunning = true;
@@ -342,27 +477,16 @@ async function() {
     document.getElementById("start").disabled = true;
     document.getElementById("stop").disabled = false;
 
-    result.innerText =
-      "SCANNER READY - SCAN TICKET";
+    result.textContent = "SCANNER READY";
 
-  } catch(error) {
-
-    result.innerText =
-      "CAMERA ERROR: " + error;
-
+  } catch (error) {
+    result.textContent = "CAMERA ERROR: " + error;
   }
-
 };
 
-
-// إيقاف الكاميرا
-document.getElementById("stop").onclick =
-async function() {
-
+document.getElementById("stop").onclick = async function() {
   if (scanner && isRunning) {
-
     try {
-
       await scanner.stop();
       await scanner.clear();
 
@@ -372,20 +496,15 @@ async function() {
       document.getElementById("start").disabled = false;
       document.getElementById("stop").disabled = true;
 
-      result.innerText = "CAMERA STOPPED";
+      document.getElementById("result").textContent =
+        "CAMERA STOPPED";
 
-    } catch(error) {
-
-      result.innerText =
+    } catch (error) {
+      document.getElementById("result").textContent =
         "STOP ERROR: " + error;
-
     }
-
   }
-
 };
-
 </script>
-
 </body>
 </html>
